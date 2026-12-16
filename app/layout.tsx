@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Igihe — Plan your day",
-  description: "A simple daily planner, clock and focus timer.",
+  title: "IGIHE | Amakuru ku Rwanda no ku Isi",
+  description: "Urubuga rw'amakuru, inkuru n'isesengura ku Rwanda no ku Isi.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
