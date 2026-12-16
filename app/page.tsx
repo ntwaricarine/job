@@ -1,121 +1,53 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { AlarmClock, ArrowRight, CalendarDays, Check, CheckCircle2, Circle, Clock3, Plus, Sparkles, TimerReset, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Search, Menu, X, ArrowUpRight, PlayCircle, Clock3, Eye, ChevronRight, Facebook, Instagram, Youtube } from "lucide-react";
 
-type Task = { id: number; title: string; time: string; done: boolean };
+type Story = { id:number; category:string; title:string; summary:string; time:string; image:string; views:string; featured?:boolean };
 
-const starterTasks: Task[] = [
-  { id: 1, title: "Tegura gahunda y’umunsi", time: "08:00", done: true },
-  { id: 2, title: "Igihe cyo kwiga no gukora", time: "10:00", done: false },
-  { id: 3, title: "Kuruhuka gato", time: "13:00", done: false },
+const categories = ["Byose","Amakuru","Politiki","Ubukungu","Imikino","Imyidagaduro","Ikoranabuhanga","Ubuzima","Hanze"];
+const stories: Story[] = [
+ {id:1,category:"Amakuru",title:"U Rwanda rukomeje kwihutisha gahunda z'iterambere n'ibikorwa remezo",summary:"Incamake y'ibikorwa n'imishinga igamije guteza imbere imibereho y'abaturage.",time:"Hashize iminota 18",image:"https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=85",views:"2.4K",featured:true},
+ {id:2,category:"Ubukungu",title:"Abikorera baganiriye ku mahirwe mashya yo guteza imbere ubucuruzi",summary:"Ibiganiro byibanze ku guhanga imirimo no kongera ishoramari.",time:"Hashize isaha 1",image:"https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=85",views:"1.8K"},
+ {id:3,category:"Imikino",title:"Imikino: amakipe aritegura imikino ikomeye ya shampiyona",summary:"Abafana bategereje imikino izakurikiraho mu mpera z'icyumweru.",time:"Hashize amasaha 2",image:"https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=85",views:"980"},
+ {id:4,category:"Ikoranabuhanga",title:"Ikoranabuhanga rikomeje guhindura uburyo abantu bakoramo ubucuruzi",summary:"Abahanga bagaragaza uruhare rw'ikoranabuhanga mu iterambere.",time:"Hashize amasaha 3",image:"https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85",views:"760"},
+ {id:5,category:"Imyidagaduro",title:"Abahanzi nyarwanda bakomeje kuzana udushya mu muziki",summary:"Indirimbo nshya n'ibitaramo biri mu byitezwe n'abakunzi b'umuziki.",time:"Hashize amasaha 4",image:"https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=85",views:"1.2K"},
+ {id:6,category:"Hanze",title:"Ibihugu byo mu karere byaganiriye ku bufatanye mu iterambere",summary:"Ibiganiro byibanze ku bucuruzi, umutekano n'imikoranire.",time:"Hashize amasaha 5",image:"https://images.unsplash.com/photo-1529108541514-1c6d3f6a8b7a?auto=format&fit=crop&w=900&q=85",views:"640"},
+ {id:7,category:"Ubuzima",title:"Inama z'ingenzi zo kwita ku buzima no kubaho neza buri munsi",summary:"Abaturage baributswa akamaro ko kwirinda no kwisuzumisha.",time:"Hashize amasaha 6",image:"https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=900&q=85",views:"530"}
 ];
 
 export default function Home() {
-  const [now, setNow] = useState(new Date());
-  const [tasks, setTasks] = useState<Task[]>(starterTasks);
-  const [newTask, setNewTask] = useState("");
-  const [newTime, setNewTime] = useState("15:00");
-  const [focus, setFocus] = useState(25 * 60);
-  const [running, setRunning] = useState(false);
-
-  useEffect(() => {
-    const clock = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(clock);
-  }, []);
-
-  useEffect(() => {
-    if (!running) return;
-    const tick = setInterval(() => setFocus((s) => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(tick);
-  }, [running]);
-
-  useEffect(() => {
-    if (focus === 0) setRunning(false);
-  }, [focus]);
-
-  const timeText = new Intl.DateTimeFormat("rw-RW", {
-    timeZone: "Africa/Kigali", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
-  }).format(now);
-  const dateText = new Intl.DateTimeFormat("rw-RW", {
-    timeZone: "Africa/Kigali", weekday: "long", day: "numeric", month: "long", year: "numeric",
-  }).format(now);
-  const completed = tasks.filter((task) => task.done).length;
-  const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
-  const focusText = useMemo(() => {
-    const m = Math.floor(focus / 60).toString().padStart(2, "0");
-    const s = (focus % 60).toString().padStart(2, "0");
-    return m + ":" + s;
-  }, [focus]);
-
-  function addTask(e: React.FormEvent) {
-    e.preventDefault();
-    if (!newTask.trim()) return;
-    setTasks((items) => [...items, { id: Date.now(), title: newTask.trim(), time: newTime, done: false }].sort((a, b) => a.time.localeCompare(b.time)));
-    setNewTask("");
-  }
-
-  function toggleTask(id: number) {
-    setTasks((items) => items.map((task) => task.id === id ? { ...task, done: !task.done } : task));
-  }
-
-  return (
-    <main className="page-shell">
-      <nav className="topbar">
-        <a className="brand" href="#"><span className="brand-icon"><Clock3 size={21} /></span><span>igihe<span className="brand-dot">.</span></span></a>
-        <div className="nav-right"><span className="live-dot" /> Kigali, Rwanda <span className="nav-divider" /> <span className="date-short">{dateText}</span></div>
-      </nav>
-
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="eyebrow"><Sparkles size={14} /> FATA IGIHE CYAWE NEZA</div>
-          <h1>Igihe cyawe,<br /><span>amahitamo yawe.</span></h1>
-          <p>Tegura umunsi wawe, kurikirana amasaha kandi ugere ku ntego zawe intambwe ku yindi.</p>
-          <a className="hero-link" href="#planner">Tangira gutegura <ArrowRight size={17} /></a>
-        </div>
-        <div className="clock-card">
-          <div className="clock-label"><span className="live-dot" /> IGIHE KIRIHO — KIGALI</div>
-          <div className="digital-time">{timeText}</div>
-          <div className="clock-date">{dateText}</div>
-          <div className="clock-bottom"><span><span className="sun-symbol">☀</span> Africa/Kigali</span><span>UTC +2</span></div>
-        </div>
-        <div className="hero-orb orb-one" /><div className="hero-orb orb-two" />
-      </section>
-
-      <section className="stats-grid">
-        <article className="stat-card"><div className="stat-icon purple"><CalendarDays size={19} /></div><div><span className="stat-label">IBIKORWA BY'UMUNSI</span><strong>{tasks.length.toString().padStart(2, "0")}</strong><small>Gahunda yawe uyu munsi</small></div></article>
-        <article className="stat-card"><div className="stat-icon green"><CheckCircle2 size={19} /></div><div><span className="stat-label">BYARANGIYE</span><strong>{completed.toString().padStart(2, "0")}</strong><small>{progress}% byarangiye</small></div></article>
-        <article className="stat-card"><div className="stat-icon orange"><AlarmClock size={19} /></div><div><span className="stat-label">IGIHE CYO KWIBANDA</span><strong>25 <em>min</em></strong><small>Uburyo bwa Pomodoro</small></div></article>
-      </section>
-
-      <section className="content-grid" id="planner">
-        <article className="panel planner-panel">
-          <div className="panel-heading"><div><div className="eyebrow dark-eyebrow">GAHUNDA YAWE</div><h2>Uyu munsi</h2></div><span className="today-pill"><span className="live-dot" /> Uyu munsi</span></div>
-          <div className="progress-wrap"><div className="progress-info"><span>Iterambere ry'umunsi</span><strong>{progress}%</strong></div><div className="progress-track"><div className="progress-fill" style={{ width: progress + "%" }} /></div></div>
-          <div className="task-list">
-            {tasks.length === 0 && <p className="empty-state">Nta gikorwa kirashyirwaho. Ongeraho gahunda yawe ya mbere.</p>}
-            {tasks.map((task) => <div className={"task-row " + (task.done ? "task-done" : "")} key={task.id}>
-              <button className="check-button" onClick={() => toggleTask(task.id)} aria-label="Hindura uko igikorwa gihagaze">{task.done ? <CheckCircle2 size={21} /> : <Circle size={21} />}</button>
-              <span className="task-time">{task.time}</span><span className="task-title">{task.title}</span>
-              <button className="delete-button" onClick={() => setTasks((items) => items.filter((item) => item.id !== task.id))} aria-label="Siba igikorwa"><Trash2 size={16} /></button>
-            </div>)}
-          </div>
-          <form className="add-form" onSubmit={addTask}>
-            <input value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Andika igikorwa gishya..." aria-label="Igikorwa gishya" />
-            <input type="time" value={newTime} onChange={(e) => setNewTime(e.target.value)} aria-label="Isaha y'igikorwa" />
-            <button type="submit" aria-label="Ongeraho igikorwa"><Plus size={19} /> <span>Ongeraho</span></button>
-          </form>
-        </article>
-
-        <article className="panel focus-panel">
-          <div className="eyebrow dark-eyebrow">IGIHE CYO KWIBANDA</div><h2>Pomodoro timer</h2>
-          <p className="focus-description">Fata iminota 25 ukore ikintu kimwe utarangaye.</p>
-          <div className="timer-ring"><div className="timer-inner"><TimerReset size={20} /><strong>{focusText}</strong><span>IGIHE GISIGAYE</span></div></div>
-          <div className="timer-actions"><button className="start-button" onClick={() => setRunning(!running)}>{running ? "Hagarika gato" : "Tangira"}</button><button className="reset-button" onClick={() => { setRunning(false); setFocus(25 * 60); }} aria-label="Subizaho igihe"><TimerReset size={18} /></button></div>
-          <div className="focus-tip"><Sparkles size={16} /><span>Inama: Kurangiza ikintu kimwe ni byiza kurusha gutangira byinshi.</span></div>
-        </article>
-      </section>
-      <footer><span className="footer-brand">igihe<span className="brand-dot">.</span></span><span>Genzura igihe cyawe. Utegeke ejo hawe.</span><span>© {now.getFullYear()} Igihe</span></footer>
-    </main>
-  );
+ const [active,setActive] = useState("Byose");
+ const [query,setQuery] = useState("");
+ const [searchOpen,setSearchOpen] = useState(false);
+ const [menuOpen,setMenuOpen] = useState(false);
+ const [selected,setSelected] = useState<Story|null>(null);
+ const filtered = useMemo(()=>stories.filter(s=>(active==="Byose"||s.category===active) && (s.title.toLowerCase().includes(query.toLowerCase())||s.summary.toLowerCase().includes(query.toLowerCase()))),[active,query]);
+ const lead = stories[0];
+ return <main>
+  <div className="topline"><div className="wrap topinner"><span>Amakuru agezweho • U Rwanda n'Isi</span><span className="date">Ku wa 16 Ukuboza 2026</span></div></div>
+  <header className="header wrap">
+   <button className="iconbtn mobilemenu" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Fungura menu">{menuOpen?<X/>:<Menu/>}</button>
+   <a className="brand" href="#"><span className="brandmark">I</span><span>IGIHE<small>AMAKURU • U RWANDA • ISI</small></span></a>
+   <div className="header-right"><span className="header-tag">Amakuru ku gihe</span><button className="iconbtn" onClick={()=>setSearchOpen(!searchOpen)} aria-label="Shakisha"><Search/></button></div>
+  </header>
+  {searchOpen&&<div className="searchbar wrap"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Shakisha inkuru..." autoFocus/><button onClick={()=>{setQuery("");setSearchOpen(false)}}>Funga</button></div>}
+  <nav className={`nav ${menuOpen?"navopen":""}`}><div className="wrap navinner">{categories.map(c=><button key={c} className={active===c?"navactive":""} onClick={()=>{setActive(c);setMenuOpen(false)}}>{c}</button>)}</div></nav>
+  <div className="breaking"><div className="wrap breakinginner"><b>AMAKURU AGEZWEHO</b><span>Uru rubuga rugenewe gutangaza amakuru n'ibitekerezo byizewe.</span><ArrowUpRight size={16}/></div></div>
+  <section className="wrap hero-section">
+   <div className="section-heading"><div><span className="eyebrow">IBIGEZEHO</span><h1>Amakuru y'ingenzi</h1></div><span className="updated"><span className="live-dot"/> Bigezweho</span></div>
+   <div className="hero-grid">
+    <button className="lead-story" onClick={()=>setSelected(lead)}><img src={lead.image} alt="Ifoto y'inkuru nyamukuru"/><span className="image-shade"/><span className="lead-content"><span className="pill">{lead.category}</span><strong>{lead.title}</strong><span className="lead-summary">{lead.summary}</span><span className="story-meta"><Clock3 size={14}/>{lead.time}<span>•</span><Eye size={14}/>{lead.views}</span></span></button>
+    <div className="side-feature"><div className="side-title">INKURU ZIKUNZWE</div>{stories.slice(1,4).map((s,i)=><button className="side-story" key={s.id} onClick={()=>setSelected(s)}><span className="side-number">0{i+1}</span><span><small>{s.category}</small><b>{s.title}</b><em>{s.time}</em></span></button>)}</div>
+   </div>
+  </section>
+  <section className="wrap latest-section">
+   <div className="section-heading"><div><span className="eyebrow">NTUZACIKWE</span><h2>{active==="Byose"?"Inkuru ziheruka":active}</h2></div><div className="filter-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Shakisha inkuru"/></div></div>
+   <div className="content-grid"><div className="news-grid">{filtered.map(s=><button className="news-card" key={s.id} onClick={()=>setSelected(s)}><div className="card-image"><img src={s.image} alt=""/><span className="pill">{s.category}</span></div><div className="card-copy"><h3>{s.title}</h3><p>{s.summary}</p><div className="story-meta"><Clock3 size={13}/>{s.time}<span>•</span><Eye size={13}/>{s.views}</div></div></button>)}{filtered.length===0&&<div className="empty">Nta nkuru ibonetse. Gerageza irindi jambo.</div>}</div>
+    <aside className="sidebar"><div className="side-title">KURI IGIHE</div><div className="newsletter"><span className="eyebrow">KURIHA AMAKURU</span><h3>Menya amakuru mashya</h3><p>Garuka hano buri munsi ukurikire inkuru z'ingenzi.</p><button onClick={()=>setSearchOpen(true)}>Shakisha inkuru <ArrowUpRight size={15}/></button></div><div className="side-title popular-title">IBINDI BYO GUSOMA</div>{stories.slice(4,7).map(s=><button className="mini-story" key={s.id} onClick={()=>setSelected(s)}><img src={s.image} alt=""/><span><small>{s.category}</small><b>{s.title}</b></span></button>)}</aside>
+   </div>
+  </section>
+  <footer><div className="wrap footer-main"><a className="brand footer-brand" href="#"><span className="brandmark">I</span><span>IGIHE<small>AMAKURU • U RWANDA • ISI</small></span></a><p>Amakuru, inkuru n'isesengura ku Rwanda no ku Isi.</p><div className="socials"><a href="#" aria-label="Facebook"><Facebook/></a><a href="#" aria-label="Instagram"><Instagram/></a><a href="#" aria-label="Youtube"><Youtube/></a></div></div><div className="wrap footer-bottom"><span>© 2026 IGIHE. Uburenganzira bwose burarinzwe.</span><span>Iyi ni demo y'urubuga. Inkuru zigaragara ni iz'icyitegererezo.</span></div></footer>
+  {selected&&<div className="modal-backdrop" onClick={()=>setSelected(null)}><article className="article-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>setSelected(null)}><X/></button><img src={selected.image} alt=""/><div className="modal-copy"><span className="pill">{selected.category}</span><h2>{selected.title}</h2><div className="story-meta"><Clock3 size={14}/>{selected.time}<span>•</span><Eye size={14}/>{selected.views}</div><p>{selected.summary}</p><p>Iyi nkuru ni urugero rukoreshwa mu kwerekana uko inkuru izajya itangazwa kuri uru rubuga. Shyiraho amakuru yagenzuwe, ibisobanuro n'amafoto bifite uburenganzira bwo gukoreshwa mbere yo kuyitangaza.</p></div></article></div>}
+ </main>;
 }
